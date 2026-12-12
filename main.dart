@@ -1,63 +1,58 @@
+
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-const String supabaseUrl = String.fromEnvironment('SUPABASE_URL');
-const String supabasePublishableKey =
-    String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
-
-const Color gold = Color(0xFFE7B96F);
-const Color deepBlack = Color(0xFF090909);
+const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
+const supabaseKey = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  if (supabaseUrl.isNotEmpty && supabasePublishableKey.isNotEmpty) {
+  final configured =
+      supabaseUrl.isNotEmpty && supabaseKey.isNotEmpty;
+
+  if (configured) {
     await Supabase.initialize(
       url: supabaseUrl,
-      anonKey: supabasePublishableKey,
+      anonKey: supabaseKey,
     );
   }
 
-  runApp(const SouhaApp());
+  runApp(SouhaApp(supabaseConfigured: configured));
 }
 
 class SouhaApp extends StatelessWidget {
-  const SouhaApp({super.key});
+  final bool supabaseConfigured;
+
+  const SouhaApp({super.key, required this.supabaseConfigured});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'SouhaApp',
       debugShowCheckedModeBanner: false,
+      title: 'SouhaApp',
       theme: ThemeData(
         brightness: Brightness.dark,
-        scaffoldBackgroundColor: deepBlack,
+        scaffoldBackgroundColor: const Color(0xFF101010),
         colorScheme: ColorScheme.fromSeed(
-          seedColor: gold,
+          seedColor: const Color(0xFFD6B36A),
           brightness: Brightness.dark,
         ),
         useMaterial3: true,
+        fontFamily: 'Roboto',
       ),
-      home: const WelcomeScreen(),
+      home: WelcomeScreen(supabaseConfigured: supabaseConfigured),
     );
   }
 }
 
 class WelcomeScreen extends StatelessWidget {
-  const WelcomeScreen({super.key});
+  final bool supabaseConfigured;
 
-  void _openAuth(BuildContext context, {required bool createAccount}) {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => AuthScreen(createAccount: createAccount),
-      ),
-    );
-  }
+  const WelcomeScreen({super.key, required this.supabaseConfigured});
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.sizeOf(context);
-
     return Scaffold(
       body: Stack(
         fit: StackFit.expand,
@@ -65,99 +60,117 @@ class WelcomeScreen extends StatelessWidget {
           Image.asset(
             'assets/images/welcome_girl.png',
             fit: BoxFit.cover,
-            alignment: const Alignment(0.5, 0.42),
+            errorBuilder: (context, error, stackTrace) {
+              return Container(color: const Color(0xFF17120F));
+            },
           ),
-          const DecoratedBox(
-            decoration: BoxDecoration(
+          Container(
+            decoration: const BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  Color(0xB8000000),
-                  Color(0x16000000),
-                  Color(0x4A000000),
-                  Color(0xF5000000),
+                  Color(0x22000000),
+                  Color(0x55000000),
+                  Color(0xF0000000),
                 ],
-                stops: [0.0, 0.34, 0.63, 1.0],
+                stops: [0.0, 0.48, 1.0],
               ),
             ),
           ),
           SafeArea(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(28, 28, 28, 28),
+              padding: const EdgeInsets.symmetric(horizontal: 28),
               child: Column(
+                mainAxisAlignment: MainAxisAlignment.end,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  const Spacer(flex: 2),
-                  const _BrandMark(),
-                  const SizedBox(height: 12),
                   const Text(
-                    'Connect  •  Share  •  Belong',
-                    textAlign: TextAlign.center,
+                    'S',
                     style: TextStyle(
-                      color: Color(0xFFF4D9AE),
-                      fontSize: 13,
-                      letterSpacing: 1.1,
-                      fontWeight: FontWeight.w400,
+                      color: Color(0xFFD6B36A),
+                      fontSize: 64,
+                      fontWeight: FontWeight.w300,
                     ),
                   ),
-                  const Spacer(flex: 5),
                   const Text(
-                    'A different world together',
-                    textAlign: TextAlign.center,
+                    'SouhaApp',
                     style: TextStyle(
                       color: Colors.white,
-                      fontSize: 27,
-                      height: 1.12,
-                      fontWeight: FontWeight.w500,
-                      letterSpacing: -0.4,
+                      fontSize: 34,
+                      fontWeight: FontWeight.w600,
+                      letterSpacing: 1.5,
                     ),
                   ),
                   const SizedBox(height: 12),
                   const Text(
-                    'Share your thoughts...\nBe part of something greater.',
+                    'A different space. A closer community.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      color: Color(0xFFE9E2D9),
+                      color: Colors.white70,
                       fontSize: 14,
-                      height: 1.55,
+                      letterSpacing: 0.5,
                     ),
                   ),
-                  const SizedBox(height: 28),
+                  const SizedBox(height: 42),
                   SizedBox(
                     width: double.infinity,
                     height: 54,
-                    child: FilledButton(
-                      onPressed: () =>
-                          _openAuth(context, createAccount: true),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: gold,
-                        foregroundColor: const Color(0xFF17110A),
-                        shape: const StadiumBorder(),
-                        textStyle: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w700,
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFFD6B36A),
+                        foregroundColor: Colors.black,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
                         ),
                       ),
-                      child: const Text('Create Account   →'),
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => AuthScreen(
+                              supabaseConfigured: supabaseConfigured,
+                              createAccount: true,
+                            ),
+                          ),
+                        );
+                      },
+                      child: const Text(
+                        'Create Account',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
                     ),
                   ),
-                  const SizedBox(height: 13),
+                  const SizedBox(height: 12),
                   SizedBox(
                     width: double.infinity,
-                    height: 52,
+                    height: 54,
                     child: OutlinedButton(
-                      onPressed: () =>
-                          _openAuth(context, createAccount: false),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: Colors.white,
-                        side: const BorderSide(color: gold, width: 1.2),
-                        shape: const StadiumBorder(),
-                        textStyle: const TextStyle(fontSize: 15),
+                        side: const BorderSide(color: Color(0xFFD6B36A)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
                       ),
+                      onPressed: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => AuthScreen(
+                              supabaseConfigured: supabaseConfigured,
+                              createAccount: false,
+                            ),
+                          ),
+                        );
+                      },
                       child: const Text('Sign In'),
                     ),
                   ),
-                  SizedBox(height: size.height < 700 ? 8 : 18),
+                  const SizedBox(height: 38),
                 ],
               ),
             ),
@@ -168,227 +181,188 @@ class WelcomeScreen extends StatelessWidget {
   }
 }
 
-class _BrandMark extends StatelessWidget {
-  const _BrandMark();
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Text(
-          'S',
-          style: TextStyle(
-            fontSize: 76,
-            height: 0.95,
-            fontWeight: FontWeight.w300,
-            color: gold,
-            fontFamily: 'serif',
-            shadows: [
-              Shadow(
-                color: gold.withValues(alpha: 0.35),
-                blurRadius: 18,
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 3),
-        const Text(
-          'SouhaApp',
-          style: TextStyle(
-            color: Color(0xFFFFE0AF),
-            fontSize: 31,
-            height: 1,
-            fontFamily: 'serif',
-            fontWeight: FontWeight.w500,
-            letterSpacing: 0.2,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
 class AuthScreen extends StatefulWidget {
+  final bool supabaseConfigured;
   final bool createAccount;
 
-  const AuthScreen({super.key, required this.createAccount});
+  const AuthScreen({
+    super.key,
+    required this.supabaseConfigured,
+    required this.createAccount,
+  });
 
   @override
   State<AuthScreen> createState() => _AuthScreenState();
 }
 
 class _AuthScreenState extends State<AuthScreen> {
-  final _emailController = TextEditingController();
-  final _passwordController = TextEditingController();
-  bool _busy = false;
-  bool _obscurePassword = true;
-  String _message = '';
+  final emailController = TextEditingController();
+  final passwordController = TextEditingController();
+  bool loading = false;
 
-  Future<void> _submit() async {
-    if (supabaseUrl.isEmpty || supabasePublishableKey.isEmpty) {
-      setState(() => _message =
-          'Supabase settings are missing. Check the GitHub Actions secrets.');
+  Future<void> submit() async {
+    if (!widget.supabaseConfigured) {
+      showMessage('Supabase configuration is missing.');
       return;
     }
 
-    setState(() {
-      _busy = true;
-      _message = '';
-    });
+    final email = emailController.text.trim();
+    final password = passwordController.text;
+
+    if (email.isEmpty || password.length < 6) {
+      showMessage('Enter a valid email and a password of at least 6 characters.');
+      return;
+    }
+
+    setState(() => loading = true);
 
     try {
-      final auth = Supabase.instance.client.auth;
       if (widget.createAccount) {
-        final response = await auth.signUp(
-          email: _emailController.text.trim(),
-          password: _passwordController.text,
+        await Supabase.instance.client.auth.signUp(
+          email: email,
+          password: password,
         );
-        if (response.session == null) {
-          _message = 'Check your email to confirm your account.';
-        } else {
-          _message = 'Your account has been created.';
-        }
       } else {
-        await auth.signInWithPassword(
-          email: _emailController.text.trim(),
-          password: _passwordController.text,
+        await Supabase.instance.client.auth.signInWithPassword(
+          email: email,
+          password: password,
         );
-        _message = 'Signed in successfully.';
       }
-    } on AuthException catch (e) {
-      _message = e.message;
-    } catch (_) {
-      _message = 'Could not connect. Check your internet connection.';
-    }
 
-    if (mounted) {
-      setState(() => _busy = false);
+      if (!mounted) return;
+
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(builder: (_) => const HomeScreen()),
+      );
+    } on AuthException catch (error) {
+      showMessage(error.message);
+    } catch (error) {
+      showMessage('Something went wrong. Please try again.');
+    } finally {
+      if (mounted) setState(() => loading = false);
     }
+  }
+
+  void showMessage(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
   }
 
   @override
   void dispose() {
-    _emailController.dispose();
-    _passwordController.dispose();
+    emailController.dispose();
+    passwordController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final title = widget.createAccount ? 'Create your account' : 'Welcome back';
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: deepBlack,
-        foregroundColor: gold,
+        backgroundColor: Colors.transparent,
         title: const Text('SouhaApp'),
       ),
       body: Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 430),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const _BrandMark(),
-                const SizedBox(height: 28),
-                Text(
-                  title,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    color: Color(0xFFFFE0AF),
-                    fontSize: 25,
-                    fontWeight: FontWeight.w600,
-                  ),
+          padding: const EdgeInsets.all(26),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text(
+                'Welcome',
+                style: TextStyle(
+                  fontSize: 32,
+                  fontWeight: FontWeight.bold,
                 ),
-                const SizedBox(height: 24),
-                _field(
-                  controller: _emailController,
-                  label: 'Email address',
-                  icon: Icons.mail_outline,
+              ),
+              const SizedBox(height: 10),
+              Text(
+                widget.createAccount
+                    ? 'Create your SouhaApp account'
+                    : 'Sign in to your account',
+                style: const TextStyle(color: Colors.white70),
+              ),
+              const SizedBox(height: 32),
+              TextField(
+                controller: emailController,
+                keyboardType: TextInputType.emailAddress,
+                decoration: const InputDecoration(
+                  labelText: 'Email',
+                  border: OutlineInputBorder(),
                 ),
-                const SizedBox(height: 14),
-                TextField(
-                  controller: _passwordController,
-                  obscureText: _obscurePassword,
-                  style: const TextStyle(color: Colors.white),
-                  decoration: InputDecoration(
-                    labelText: 'Password',
-                    prefixIcon: const Icon(Icons.lock_outline, color: gold),
-                    suffixIcon: IconButton(
-                      onPressed: () => setState(
-                          () => _obscurePassword = !_obscurePassword),
-                      icon: Icon(
-                        _obscurePassword
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined,
-                        color: gold,
-                      ),
-                    ),
-                    labelStyle: const TextStyle(color: Colors.white70),
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(15),
-                      borderSide: const BorderSide(color: Color(0xFF6F5837)),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(15),
-                      borderSide: const BorderSide(color: gold, width: 1.4),
-                    ),
-                  ),
+              ),
+              const SizedBox(height: 16),
+              TextField(
+                controller: passwordController,
+                obscureText: true,
+                decoration: const InputDecoration(
+                  labelText: 'Password',
+                  border: OutlineInputBorder(),
                 ),
-                const SizedBox(height: 22),
-                SizedBox(
-                  height: 52,
-                  child: FilledButton(
-                    onPressed: _busy ? null : _submit,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: gold,
-                      foregroundColor: const Color(0xFF17110A),
-                      shape: const StadiumBorder(),
-                    ),
-                    child: Text(_busy
-                        ? 'Please wait...'
-                        : widget.createAccount
-                            ? 'Create Account'
-                            : 'Sign In'),
+              ),
+              const SizedBox(height: 26),
+              SizedBox(
+                height: 54,
+                child: ElevatedButton(
+                  onPressed: loading ? null : submit,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFFD6B36A),
+                    foregroundColor: Colors.black,
                   ),
+                  child: loading
+                      ? const CircularProgressIndicator()
+                      : Text(
+                          widget.createAccount
+                              ? 'Create Account'
+                              : 'Sign In',
+                        ),
                 ),
-                if (_message.isNotEmpty) ...[
-                  const SizedBox(height: 16),
-                  Text(
-                    _message,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(color: Color(0xFFFFD99B)),
-                  ),
-                ],
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
+}
 
-  Widget _field({
-    required TextEditingController controller,
-    required String label,
-    required IconData icon,
-  }) {
-    return TextField(
-      controller: controller,
-      keyboardType: TextInputType.emailAddress,
-      style: const TextStyle(color: Colors.white),
-      decoration: InputDecoration(
-        labelText: label,
-        prefixIcon: Icon(icon, color: gold),
-        labelStyle: const TextStyle(color: Colors.white70),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(15),
-          borderSide: const BorderSide(color: Color(0xFF6F5837)),
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text(
+          'SouhaApp',
+          style: TextStyle(color: Color(0xFFD6B36A)),
         ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(15),
-          borderSide: const BorderSide(color: gold, width: 1.4),
+        actions: [
+          IconButton(
+            onPressed: () async {
+              await Supabase.instance.client.auth.signOut();
+              if (context.mounted) {
+                Navigator.pushAndRemoveUntil(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => WelcomeScreen(
+                      supabaseConfigured: true,
+                    ),
+                  ),
+                  (route) => false,
+                );
+              }
+            },
+            icon: const Icon(Icons.logout),
+          ),
+        ],
+      ),
+      body: const Center(
+        child: Text(
+          'Welcome to SouhaApp',
+          style: TextStyle(fontSize: 24),
         ),
       ),
     );
